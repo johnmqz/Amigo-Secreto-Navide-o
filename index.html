@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo secreto navideño</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf7f0;--ink:#1d2b24;--pine:#12372a;--red:#a3213a;--gold:#c99a2e;--card:#fff;--line:#e4dccb;--soft:#6a766f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2219;--ink:#f3ecdd;--pine:#e8c36a;--red:#e0566e;--gold:#e8c36a;--card:#183427;--line:#2c4a3b;--soft:#a5b5ab}}
+:root[data-theme="dark"]{--bg:#0f2219;--ink:#f3ecdd;--pine:#e8c36a;--red:#e0566e;--gold:#e8c36a;--card:#183427;--line:#2c4a3b;--soft:#a5b5ab}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+h1,h2,.big{font-family:Fraunces,Georgia,serif;font-weight:700;color:var(--pine);line-height:1.15;margin:0}
+h1{font-size:2rem;text-align:center}.sub{text-align:center;color:var(--soft);margin:10px 0 26px}
+.garland{height:10px;margin:0 auto 18px;max-width:320px;background:repeating-linear-gradient(90deg,var(--red) 0 22px,var(--gold) 22px 44px,var(--pine) 44px 66px);border-radius:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:14px 10px;min-height:48px}
+button:hover{border-color:var(--red)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.primary:hover{filter:brightness(1.08)}
+.link{border:0;background:none;color:var(--soft);text-decoration:underline;min-height:44px}
+.panel{text-align:center}.panel h2{font-size:1.6rem;margin-bottom:22px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tagwrap{display:flex;flex-direction:column;align-items:center;margin:8px 0 22px}
+.string{width:2px;height:46px;background:var(--gold)}
+.tag{position:relative;width:min(100%,300px);padding:42px 20px 30px;background:var(--card);border:2px solid var(--gold);
+clip-path:polygon(14% 0,86% 0,100% 14%,100% 100%,0 100%,0 14%);border-radius:0}
+.tag::before{content:"";position:absolute;top:14px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:2px solid var(--gold)}
+.hint{color:var(--soft);font-size:.95rem}.who{font-size:2.3rem;margin:6px 0 10px;color:var(--red)}
+.hidden{display:none}.reveal{animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.85) rotate(-3deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}}
+</style></head><body><main>
+<div class="garland" aria-hidden="true"></div>
+<section id="pick"><h1>Amigo secreto navideño</h1>
+<p class="sub">Toca tu nombre para descubrir a quién le vas a regalar.</p>
+<div class="grid" id="names"></div></section>
+<section id="confirm" class="panel hidden"><h2 id="q"></h2>
+<p class="hint" style="margin:-8px 0 22px">Solo tú debes ver tu resultado.</p>
+<div class="row"><button class="primary" id="yes">Sí, soy yo</button><button id="no">Volver</button></div></section>
+<section id="result" class="panel hidden"><h2 id="hi"></h2>
+<div class="tagwrap"><div class="string"></div><div class="tag">
+<div id="cover"><p class="hint" style="margin:0 0 14px">Tu amigo secreto es…</p><button class="primary" id="show">Descubrir</button></div>
+<div id="shown" class="hidden reveal"><p class="hint" style="margin:0">Le regalas a</p><div class="big who" id="friend"></div><p class="hint" style="margin:0">Guarda el secreto 🤫</p></div>
+</div></div>
+<button class="link" id="reset">No soy yo</button></section>
+</main>
+<script>
+var D="eyJEYW5pZWxhIjogIkpvaG4iLCAiSm9obiI6ICJDYXJtacOxYSIsICJBbGJhIjogIkJ1cnJpcyIsICJKb2hhbmEiOiAiR2lhbmthcmxvcyIsICJHaWFua2FybG9zIjogIkxvcmVuYSIsICJTYW5kcmEiOiAiRGF5aXMiLCAiQWJ1ZWxvIjogIkpvaGFuYSIsICJBYnVlbGEiOiAiSnVhbiIsICJOYW5jeSI6ICJBYnVlbGEiLCAiQ2FybWnDsWEiOiAiU2ViYXN0acOhbiIsICJTZWJhc3Rpw6FuIjogIk5hbmN5IiwgIkRheWlzIjogIkFsYmEiLCAiQnVycmlzIjogIkpvcmdlIiwgIkpvcmdlIjogIkRhbmllbGEiLCAiTG9yZW5hIjogIlNhbmRyYSIsICJKdWFuIjogIkFidWVsbyJ9";
+var map=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(D),function(c){return c.charCodeAt(0)})));
+var KEY="amigo-secreto-navideno";var cur=null;
+function $(i){return document.getElementById(i)}
+function show(id){["pick","confirm","result"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function save(v){try{v===null?localStorage.removeItem(KEY):localStorage.setItem(KEY,v)}catch(e){}}
+function load(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+function openResult(n){cur=n;$("hi").textContent="Hola, "+n;$("friend").textContent=map[n];
+$("cover").classList.remove("hidden");$("shown").classList.add("hidden");show("result")}
+Object.keys(map).forEach(function(n){var b=document.createElement("button");b.textContent=n;
+b.onclick=function(){cur=n;$("q").textContent="¿Eres "+n+"?";show("confirm")};$("names").appendChild(b)});
+$("no").onclick=function(){cur=null;show("pick")};
+$("yes").onclick=function(){save(cur);openResult(cur)};
+$("show").onclick=function(){$("cover").classList.add("hidden");$("shown").classList.remove("hidden")};
+$("reset").onclick=function(){save(null);cur=null;show("pick")};
+var s=load();if(s&&map[s])openResult(s);
+</script></body></html>
